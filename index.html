@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED JOULE 2026 | Universo v9.8 GOLD PROD</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --blue: #00d4ff; --green: #2ecc71; --dark: #0a0c10; --purple: #a55eea;
+            --gold: #f1c40f; --arctic: #e0f7fa; --card-bg: #1d2128; --text: #c9d1d9;
+            --danger: #ff4d4d;
+        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--dark); color: var(--text); font-size: 13px; overflow-x: hidden; }
+        nav { background: #000; padding: 15px; display: flex; justify-content: center; gap: 20px; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 1000; }
+        nav a { color: #fff; text-decoration: none; font-weight: bold; cursor: pointer; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        nav a:hover { color: var(--gold); }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .card { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid #30363d; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .val { font-size: 2.2rem; font-weight: bold; color: var(--blue); font-family: 'Courier New', monospace; display: block; margin: 5px 0; }
+        .val-gold { color: var(--gold); }
+        .label { font-size: 0.65rem; color: #8b949e; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 0.9rem; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.75rem; transition: 0.3s; margin-top: 10px; letter-spacing: 1px; }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-purple { background: var(--purple); color: #fff; }
+        .btn-green { background: var(--green); color: #000; }
+        #chat-window { background: #000; height: 300px; overflow-y: auto; padding: 15px; border: 1px solid #1a1a1a; font-family: 'Courier New', monospace; color: var(--blue); border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; border-left: 4px solid var(--gold); }
+        .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; margin-left: 5px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a onclick="show('dash')">📊 StartUp Dashboard</a>
+    <a onclick="show('nodes')">🔌 Hardware / Proveedores</a>
+    <a onclick="show('invest')">💎 Dividendos Joule</a>
+    <a onclick="show('core')">🛡️ Terminal Unificada & Lending</a>
+</nav>
+
+<div class="container">
+
+    <section id="dash">
+        <div class="grid">
+            <div class="card">
+                <span class="label">ORÁCULO JOULE (JLE/COP) <span class="badge" style="background:var(--green); color:#000;">API ABIERTA</span></span>
+                <canvas id="mainChart" style="max-height: 160px;"></canvas>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                    <span class="val" id="v-jle">$974 COP</span>
+                    <span id="trend" style="color:var(--green); font-weight:bold;">+1.2%</span>
+                </div>
+            </div>
+            <div class="card" style="border: 1px solid var(--gold);">
+                <span class="label">Caja Liquidez (2% - RUTA NY/LONDRES)</span>
+                <span class="val val-gold" id="v-liquidez">$0.00 USD</span>
+                <hr style="border-color:#333; margin: 15px 0;">
+                <span class="label">Bóveda Reinversión Activos (2%)</span>
+                <span class="val" id="v-inversion" style="color:var(--purple);">$0.00 USD</span>
+                <hr style="border-color:#333; margin: 15px 0;">
+                <span class="label">Nodo SVALBARD (Impacto Ártico)</span>
+                <span class="val" id="v-hielo" style="color:var(--arctic); font-size: 1.5rem;">634.00 cm²</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="nodes" style="display:none;">
+        <div class="card">
+            <h3>🔌 Registro de Hardware de Inyección (Smart Meters)</h3>
+            <div class="grid">
+                <div>
+                    <label class="label">Protocolo de Medidor</label>
+                    <select id="m-model">
+                        <option value="LANDIS">Landis+Gyr E350 (Telemetría IEC)</option>
+                        <option value="FRONIUS">Fronius Smart Meter (Zero Export V2)</option>
+                        <option value="SCHNEIDER">Schneider iEM3000 (Industrial Q4)</option>
+                        <option value="SHELLY">Shelly Pro 3EM (API Abierta ESP32)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label">ID de Dispositivo / Token</label>
+                    <input type="text" id="m-id" placeholder="SN-PROV-2026-XXXX">
+                </div>
+            </div>
+            <div style="margin-top:20px; padding-top:20px; border-top: 1px solid #333;">
+                <label class="label">Energía Suministrada (Watts)</label>
+                <input type="number" id="m-watts" placeholder="Lectura en tiempo real">
+                <button class="btn btn-green" onclick="procesarInyeccion()">Convertir a Joules & Aplicar Tarifa 4%</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="invest" style="display:none;">
+        <div class="card">
+            <h3>💎 Portal de Inversión y Arbitraje de Energía</h3>
+            <div class="grid">
+                <div>
+                    <label class="label">Método de Participación</label>
+                    <select id="i-method">
+                        <option value="ENERGY">Capitalización vía Energía (Watts)</option>
+                        <option value="TRANSFER">Capital Directo (USD)</option>
+                        <option value="JOULE_CONVERT">Convertir Joules a Moneda Local</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label">Monto de Operación</label>
+                    <input type="number" id="i-amt" placeholder="Ej. 1500">
+                </div>
+            </div>
+            <button class="btn btn-purple" onclick="ejecutarOperacionFinanciera()">Ejecutar Operación en Oráculo</button>
+            <div style="margin-top:20px; padding:15px; background:rgba(0,0,0,0.3); border-radius:8px; border-left: 4px solid var(--gold);">
+                <span class="label">Dividendos Proyectados del Fondo de Inversión (12.5% anual):</span>
+                <span id="div-output" style="color:var(--gold); font-size:1.2rem; font-weight:bold;">$0.00 USD / Mes</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="core" style="display:none;">
+        <div class="card" style="border: 2px solid var(--gold);">
+            <h3>🛡️ NÚCLEO MAESTRO: UNIVERSO v9.8 GOLD (Full Integration)</h3>
+            
+            <div id="chat-window">
+                > INICIALIZANDO JOULE SYSTEM GOLD...<br>
+                > ESTADO: ACTIVE_MONITORING<br>
+                > ORÁCULO: Arbitraje Inteligente Activado.<br>
+                > ESCANEANDO 15 NODOS GLOBALES... OK.
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="cmd-input" placeholder="Comando (ej. unlock-admin)..." onkeypress="if(event.key==='Enter') comandoIA()">
+                <button class="btn btn-gold" style="width: 100px; margin:0;" onclick="comandoIA()">ENTER</button>
+            </div>
+
+            <div id="admin-panel" style="display:none; margin-top: 25px; border-top: 2px solid #333; padding-top:20px;">
+                <h4 style="color:var(--blue); margin-top:0;">🌐 FLASH LENDING: INTER-IA LOAN NETWORK (Tarifa 4%)</h4>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('CH-ATACAMA', 'DRAGON-CORE', 5000)">LATAM ➔ ASIA</button>
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('NA-SHIELD', 'EURO-GRID', 8000)">N.AMERICA ➔ EUROPA</button>
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('SAHARA-FLOW', 'ARCTIC-CORE', 3000)">AFRICA ➔ ARTICO</button>
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('OUTBACK-AUS', 'ZEN-NETWORK', 4500)">OCEANIA ➔ ASIA</button>
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('IBERIA-SUN', 'MENA-GOLD', 6000)">EUROPA ➔ M.ORIENTE</button>
+                    <button class="btn btn-purple" style="font-size:0.6rem;" onclick="ejecutarLending('BOG-LATAM', 'NA-SHIELD', 2500)">LATAM ➔ N.AMERICA</button>
+                </div>
+
+                <div class="card" style="background:#000; border: 1px solid var(--gold);">
+                    <span class="label">Rutas de Retiro (Community Fed. Bank / Currency Cloud)</span>
+                    <button class="btn btn-green" onclick="enviarAGlobal66()">LIQUIDAR ACUMULADO A GLOBAL66</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // ESTADO DEL SISTEMA (v9.8 GOLD)
+    let b_liquidez = 72.60;   // 2% para retiro
+    let b_inversion = 14500.00; // 2% para arbitraje
+    let b_hielo = 2150;       // Regeneración cm2
+    let b_jle = 974;          // Tasa de cambio base
+    
+    const TARIFA_SISTEMA = 0.04; // 4% de cobro total
+    const SPLIT_LIQUIDEZ = 0.50; // La mitad del 4%
+    const SPLIT_INVERSIO = 0.50; // La otra mitad
+
+    // GRÁFICO DEL ORÁCULO
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    const mainChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['T-40', 'T-30', 'T-20', 'T-10', 'Actual'],
+            datasets: [{
+                label: 'Joule / COP',
+                data: [960, 968, 970, 972, 974],
+                borderColor: '#00d4ff',
+                backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                fill: true, tension: 0.4
+            }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { display: false } } }
+    });
+
+    setInterval(() => {
+        let flu = (Math.random() * 3 - 1.5); // Fluctuación del Oráculo
+        b_jle += flu;
+        document.getElementById('trend').innerText = flu >= 0 ? `+${flu.toFixed(2)}%` : `${flu.toFixed(2)}%`;
+        document.getElementById('trend').style.color = flu >= 0 ? 'var(--green)' : 'var(--danger)';
+        actualizarUI();
+    }, 5000);
+
+    function show(id) {
+        ['dash','nodes','invest','core'].forEach(s => document.getElementById(s).style.display='none');
+        document.getElementById(id).style.display='block';
+    }
+
+    function logger(msg, color='var(--blue)') {
+        const win = document.getElementById('chat-window');
+        win.innerHTML += `<div style="color:${color}; margin-top:5px;">> ${msg}</div>`;
+        win.scrollTop = win.scrollHeight;
+    }
+
+    // TERMINAL UNIFICADA
+    function comandoIA() {
+        const input = document.getElementById('cmd-input');
+        const cmd = input.value.trim().toLowerCase();
+        
+        if(cmd === "unlock-admin") {
+            const p = prompt("INGRESE CLAVE DE AUTORIZACIÓN FUNDADORA:");
+            if(p === "GOLD-2026") {
+                document.getElementById('admin-panel').style.display = 'block';
+                logger("ADMIN: Funciones de Arbitraje y Lending Desbloqueadas.", 'var(--gold)');
+            } else {
+                logger("ERROR: Credenciales denegadas.", 'var(--danger)');
+            }
+        } else if(cmd === "status") {
+            logger("ESTADO: Red de 15 Nodos Operativa. Rutas bancarias ACH/IBAN encriptadas.");
+        } else {
+            logger(`ORÁCULO: Procesando instrucción '${cmd}'...`);
+        }
+        input.value = "";
+    }
+
+    // APLICACIÓN DE LA REGLA KAREN (4% SPLIT 50/50)
+    function aplicarTarifa(valorOperacionUSD, descripcion) {
+        let comisionTotal = valorOperacionUSD * TARIFA_SISTEMA;
+        let p_liquidez = comisionTotal * SPLIT_LIQUIDEZ;
+        let p_inversion = comisionTotal * SPLIT_INVERSIO;
+
+        b_liquidez += p_liquidez;
+        b_inversion += p_inversion;
+        b_hielo += (valorOperacionUSD * 0.02); // Eficiencia térmica para Svalbard
+
+        logger(`[${descripcion}] Operación: $${valorOperacionUSD.toFixed(2)} | Tarifa (4%): $${comisionTotal.toFixed(2)}`, 'var(--text)');
+        logger(`↳ SPLIT: +$${p_liquidez.toFixed(2)} Liquidez | +$${p_inversion.toFixed(2)} Inversión`, 'var(--green)');
+        actualizarUI();
+    }
+
+    // INYECCIÓN DE PROVEEDORES (SMART METERS)
+    function procesarInyeccion() {
+        const w = parseFloat(document.getElementById('m-watts').value);
+        const model = document.getElementById('m-model').value;
+        const id = document.getElementById('m-id').value;
+
+        if(!w || !id) return alert("Ingrese Watts y Token ID de la API.");
+        
+        let valorUSD = w * 0.08; // Valor de compra de energía en Oráculo
+        aplicarTarifa(valorUSD, `INYECCIÓN API ${model} [${id}]`);
+        
+        document.getElementById('m-watts').value = "";
+    }
+
+    // OPERACIONES FINANCIERAS (INVERSIÓN Y CONVERSIÓN)
+    function ejecutarOperacionFinanciera() {
+        const amt = parseFloat(document.getElementById('i-amt').value);
+        const method = document.getElementById('i-method').value;
+        if(!amt) return;
+
+        if(method === "JOULE_CONVERT") {
+            let usdEquiv = amt / b_jle; // Convierte Joules a USD basado en Oráculo
+            aplicarTarifa(usdEquiv, "CONVERSIÓN JOULE -> FIAT");
+        } else {
+            let usdEquiv = method === "ENERGY" ? (amt * 0.08) : amt;
+            b_inversion += usdEquiv; // Entra directo al fondo
+            aplicarTarifa(usdEquiv, `CAPITALIZACIÓN (${method})`);
+        }
+
+        let divMensual = (b_inversion * 0.125) / 12;
+        document.getElementById('div-output').innerText = `$${divMensual.toFixed(2)} USD / Mes`;
+    }
+
+    // PRÉSTAMOS INTER-IAS GLOBAL (15 NODOS)
+    function ejecutarLending(origen, destino, watts) {
+        let valorPrestamo = watts * 0.10; // Valor del bloque de energía
+        logger(`LENDING INICIADO: Evaluando déficit en ${destino} y excedente en ${origen}...`, 'var(--purple)');
+        
+        setTimeout(() => {
+            aplicarTarifa(valorPrestamo, `INTER-IA LOAN: ${origen} ➔ ${destino}`);
+        }, 800);
+    }
+
+    // RETIRO A GLOBAL66
+    function enviarAGlobal66() {
+        if(b_liquidez <= 10) return alert("Se requiere un mínimo de $10 USD para evitar costos ACH/IBAN altos.");
+        if(confirm(`¿Iniciar enrutamiento bancario de $${b_liquidez.toFixed(2)} USD hacia Global66?`)) {
+            logger(`RUTAS ACTIVAS: Community Federal Savings Bank (USD) & Currency Cloud (EUR/GBP)`, 'var(--gold)');
+            logger("TRANSFERENCIA COMPLETADA. Fondos enviados a pasarela.", 'var(--green)');
+            b_liquidez = 0;
+            actualizarUI();
+        }
+    }
+
+    function actualizarUI() {
+        document.getElementById('v-liquidez').innerText = `$${b_liquidez.toFixed(2)} USD`;
+        document.getElementById('v-inversion').innerText = `$${b_inversion.toLocaleString(undefined, {minimumFractionDigits: 2})} USD`;
+        document.getElementById('v-hielo').innerText = `${b_hielo.toFixed(2)} cm²`;
+        document.getElementById('v-jle').innerText = `$${b_jle.toFixed(0)} COP`;
+        
+        mainChart.data.datasets[0].data.push(b_jle);
+        if(mainChart.data.datasets[0].data.length > 20) mainChart.data.datasets[0].data.shift();
+        mainChart.update('none');
+    }
+</script>
+</body>
+</html>
